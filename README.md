@@ -83,7 +83,19 @@ pnpm start
 
 **为什么需要部署**：本地地址只有同一网络能访问，且电脑关机/休眠后服务就会停止。要让朋友们各自用流量或任意 Wi-Fi 直接打开网页，需要一个公网可访问的服务。**登录/注册托管平台、邮箱或人机验证必须由你本人在浏览器里完成**，代码和助手都不能代替你接收验证码或签署平台协议。
 
-### 方案 A：Cloudflare Workers + Durable Objects（免费首选，无需绑卡）
+### 当前可用部署（2026-12-31 实测）
+
+| 平台 | 费用 / 绑卡 | 当前状态 | 中国大陆网络实测 |
+| --- | --- | --- | --- |
+| **Back4App Web Deployment** | 免费 $0、不绑卡；Free 实例 0.25 vCPU / 256 MB / 100 GB | **已部署成功**：<https://tonightpartygames-b5b9dzo9.back4.app> | **可直接访问，23/23 E2E 通过** |
+| Cloudflare Workers | 免费、不绑卡 | 已部署成功：<https://tonight-party-games.1261360334.workers.dev> | `workers.dev` 被 DNS 污染，当前网络打不开；需绑定自有域名才能在国内使用 |
+| Render | 免费需绑定银行卡 | 按要求放弃 | — |
+
+> **重要限制（Back4App Free）**：免费实例的临时网址只在部署后 **60 分钟**内有效，到期后需要重新部署（控制台 App → Action → Deploy the latest commit，重新构建约 2–3 分钟）或在平台升级付费套餐获得永久网址。本项目的房间状态和网页一样只在内存里，到期/重启会清空房间。Cloudflare 版无此 60 分钟限制，但在当前网络需要自己的域名。
+>
+> Back4App 部署要点：GitHub 仓库 `Freya0527/tonight-party-games`（`main` 分支、根目录）→ Import GitHub Repo → Dockerfile 自动识别 → Free 套餐 → Create app。**不要**在“Finish your setup”里接受它把运行时改成 Node 的建议，选择 *Deploy without changes* 以继续使用仓库里的 Dockerfile。`Dockerfile` 用 `pnpm install --frozen-lockfile --prod=false --ignore-scripts`，避开 pnpm 11 对 `core-js`、`core-js-workerd` 等未批准安装脚本的 `ERR_PNPM_IGNORED_BUILDS` 报错。
+
+### 方案 A：Cloudflare Workers + Durable Objects（免费、无时限，国内需自有域名）
 
 项目已包含：
 
@@ -106,7 +118,7 @@ pnpm deploy
 - Workers Free：每天 100,000 次请求，单请求 10ms CPU；静态资源请求免费且不限量。
 - Durable Objects Free：每天 100,000 次请求、13,000 GB-s 时长；WebSocket 入站消息按 20:1 计请求、出站消息免费。按 128MB 内存折算，13,000 GB-s 约等于一个房间持续在线 **28 小时/天**，对聚会足够；不活跃时不计时长。
 - 免费版只支持 SQLite 存储后端的 Durable Object（本项目已配置），但**房间状态仍放在 DO 内存里、不落库**：只要还有玩家连着就保留；所有在线连接都断开后，DO 可能很快被回收，之后旧房间会提示已关闭（与 Node 版重启一致）。如果担心冷启动/休眠，请在开局前打开页面确认 `/api/health` 正常。
-- 面向中国大陆的网络访问 `*.workers.dev` 可能受运营商或网络环境影响（打不开/慢）；遇到这种情况可给 Worker 绑定自己的域名，或改用下方 Node 方案。平台政策、可用区与免费额度以 Cloudflare 控制台为准。
+- 面向中国大陆的网络访问 `*.workers.dev` 实测被 DNS 污染（解析到非 Cloudflare 地址、HTTPS 握手失败）；给 Worker 绑定自己的域名后可绕开，或改用上面的 Back4App / 下方 Node 方案。平台政策、可用区与免费额度以 Cloudflare 控制台为准。
 
 ### 方案 B：Node.js 服务（Express + ws，本地/自有服务器）
 
