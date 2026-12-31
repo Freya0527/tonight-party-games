@@ -1,0 +1,9 @@
+node_modules
+dist
+.pnpm-store
+node_modules_isolated_bak
+artifacts
+*.log
+.git
+.env
+.env.*

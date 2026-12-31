@@ -1,0 +1,35 @@
+{
+  "name": "party-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "今晚开局 · 手机聚会游戏合集（uni-app H5 + Node.js 联机服务）",
+  "packageManager": "pnpm@11.28.5",
+  "type": "module",
+  "scripts": {
+    "dev:h5": "uni",
+    "build:h5": "uni build",
+    "dev:server": "node --watch server/index.mjs",
+    "start": "node server/index.mjs",
+    "test": "node --test --test-isolation=none \"server/test/*.test.mjs\"",
+    "test:e2e": "node scripts/e2e-ui.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030920261208003",
+    "@dcloudio/uni-components": "3.0.0-5030920261208003",
+    "@dcloudio/uni-h5": "3.0.0-5030920261208003",
+    "express": "^4.21.2",
+    "vue": "^3.4.21",
+    "vue-i18n": "^9.1.9",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.4.8",
+    "@dcloudio/uni-cli-shared": "3.0.0-5030920261208003",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
+    "playwright-core": "^1.66.1",
+    "vite": "5.2.8"
+  }
+}

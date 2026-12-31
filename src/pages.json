@@ -1,0 +1,32 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "今晚开局", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/room/index",
+      "style": { "navigationBarTitleText": "谁是卧底", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/truth-dare/index",
+      "style": { "navigationBarTitleText": "真心话大冒险", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/draw-lots/index",
+      "style": { "navigationBarTitleText": "抽签分组", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/dice/index",
+      "style": { "navigationBarTitleText": "骰子", "navigationStyle": "custom" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "今晚开局",
+    "navigationBarBackgroundColor": "#0e0a1c",
+    "backgroundColor": "#0e0a1c",
+    "backgroundColorTop": "#0e0a1c",
+    "backgroundColorBottom": "#0e0a1c"
+  }
+}

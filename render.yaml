@@ -1,0 +1,16 @@
+# Render Blueprint：登录 Render → New → Blueprint → 选择含本文件的仓库即可一键创建。
+# 免费实例 15 分钟无人访问会休眠，首次唤醒需要几十秒；房间数据在内存里，重启会清空。
+services:
+  - type: web
+    name: tonight-party-games
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install -g pnpm@11.28.5 && pnpm install --frozen-lockfile --prod=false && pnpm build:h5
+    startCommand: node server/index.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production

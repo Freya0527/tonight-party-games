@@ -1,0 +1,21 @@
+{
+  "name": "今晚开局",
+  "appid": "",
+  "description": "手机聚会游戏合集：谁是卧底、真心话大冒险、抽签分组、骰子",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "h5": {
+    "title": "今晚开局 · 聚会游戏",
+    "router": {
+      "mode": "hash"
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  }
+}
