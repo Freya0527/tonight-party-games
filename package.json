@@ -2,7 +2,7 @@
   "name": "party-games",
   "version": "1.0.0",
   "private": true,
-  "description": "今晚开局 · 手机聚会游戏合集（uni-app H5 + Node.js 联机服务）",
+  "description": "今晚开局 · 手机聚会游戏合集（uni-app H5 + Cloudflare Workers / Node.js 联机服务）",
   "packageManager": "pnpm@11.28.5",
   "type": "module",
   "scripts": {
@@ -10,6 +10,8 @@
     "build:h5": "uni build",
     "dev:server": "node --watch server/index.mjs",
     "start": "node server/index.mjs",
+    "dev:worker": "wrangler dev --local --port 8787",
+    "deploy": "uni build && wrangler deploy",
     "test": "node --test --test-isolation=none \"server/test/*.test.mjs\"",
     "test:e2e": "node scripts/e2e-ui.mjs"
   },
@@ -30,6 +32,7 @@
     "@dcloudio/uni-cli-shared": "3.0.0-5030920261208003",
     "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
     "playwright-core": "^1.66.1",
-    "vite": "5.2.8"
+    "vite": "5.2.8",
+    "wrangler": "^4.177.0"
   }
 }

@@ -1,4 +1,3 @@
-import crypto from 'node:crypto'
 import {
   RULES as UNDERCOVER_RULES,
   createUndercover,
@@ -23,6 +22,27 @@ const NICKNAME_MAX = 10
 const OFFLINE_REMOVE_MS = 45_000
 const HOST_OFFLINE_TRANSFER_MS = 15_000
 const EMPTY_ROOM_TTL_MS = 30 * 60_000
+
+// 使用 Web Crypto（Node 22 与 Cloudflare Workers 都内置），不再依赖 node:crypto。
+function secureRandomInt(max) {
+  if (!Number.isInteger(max) || max <= 0 || max > 0x100000000) throw new RangeError('invalid random range')
+  const limit = Math.floor(0x100000000 / max) * max
+  const buf = new Uint32Array(1)
+  let value
+  do {
+    globalThis.crypto.getRandomValues(buf)
+    value = buf[0]
+  } while (value >= limit)
+  return value % max
+}
+
+function secureToken(bytes = 18) {
+  const buf = new Uint8Array(bytes)
+  globalThis.crypto.getRandomValues(buf)
+  let binary = ''
+  for (const b of buf) binary += String.fromCharCode(b)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
 
 export class ServiceError extends Error {
   constructor(code, message) {
@@ -50,6 +70,7 @@ function sendJson(ws, payload) {
 export class RoomService {
   constructor({ now = Date.now, rng = Math.random } = {}) {
     this.rooms = new Map()
+    this.bindings = new WeakMap()
     this.now = now
     this.rng = rng
   }
@@ -57,10 +78,11 @@ export class RoomService {
   // ---------- 连接绑定 ----------
 
   getContext(ws) {
-    if (!ws || !ws._roomCode || !ws._playerId) return null
-    const room = this.rooms.get(ws._roomCode)
+    const binding = ws ? this.bindings.get(ws) : null
+    if (!binding) return null
+    const room = this.rooms.get(binding.roomCode)
     if (!room) return null
-    const player = room.players.get(ws._playerId)
+    const player = room.players.get(binding.playerId)
     if (!player) return null
     if (player.ws && player.ws !== ws) return null
     return { room, player }
@@ -73,8 +95,7 @@ export class RoomService {
   }
 
   attach(ws, room, player) {
-    ws._roomCode = room.code
-    ws._playerId = player.id
+    this.bindings.set(ws, { roomCode: room.code, playerId: player.id })
     player.ws = ws
     player.online = true
     player.offlineAt = null
@@ -82,8 +103,7 @@ export class RoomService {
 
   detachBinding(ws) {
     if (!ws) return
-    ws._roomCode = null
-    ws._playerId = null
+    this.bindings.delete(ws)
   }
 
   // ---------- 房间/玩家辅助 ----------
@@ -126,7 +146,7 @@ export class RoomService {
     for (let attempt = 0; attempt < 100; attempt++) {
       let code = ''
       for (let i = 0; i < CODE_LENGTH; i++) {
-        code += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)]
+        code += CODE_ALPHABET[secureRandomInt(CODE_ALPHABET.length)]
       }
       if (!this.rooms.has(code)) return code
     }
@@ -140,8 +160,8 @@ export class RoomService {
     const avatar = pool[Math.floor(this.rng() * pool.length)]
     const now = this.now()
     return {
-      id: crypto.randomUUID(),
-      token: crypto.randomBytes(18).toString('base64url'),
+      id: globalThis.crypto.randomUUID(),
+      token: secureToken(18),
       nickname,
       avatar,
       online: true,
@@ -292,7 +312,7 @@ export class RoomService {
 
   createRoom(ws, msg) {
     const nickname = this.cleanNickname(msg.nickname)
-    if (ws._roomCode) this.leaveRoom(ws, { notify: false })
+    if (this.bindings.has(ws)) this.leaveRoom(ws, { notify: false })
 
     const code = this.generateCode()
     const now = this.now()
@@ -328,7 +348,7 @@ export class RoomService {
       throw new ServiceError('ROOM_FULL', `房间满了，最多 ${LIMITS.maxPlayers} 人`)
     }
 
-    if (ws._roomCode) this.leaveRoom(ws, { notify: false })
+    if (this.bindings.has(ws)) this.leaveRoom(ws, { notify: false })
     const player = this.makePlayer(room, nickname)
     room.players.set(player.id, player)
     this.attach(ws, room, player)
@@ -345,7 +365,7 @@ export class RoomService {
     if (!player || typeof msg.token !== 'string' || player.token !== msg.token) {
       throw new ServiceError('SESSION_EXPIRED', '房间信息已失效，请重新加入')
     }
-    if (ws._roomCode) this.leaveRoom(ws, { notify: false })
+    if (this.bindings.has(ws)) this.leaveRoom(ws, { notify: false })
 
     const old = player.ws
     if (old && old !== ws) {

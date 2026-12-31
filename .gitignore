@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .pnpm-store/
+.wrangler/
 node_modules_isolated_bak/
 artifacts/chrome-profile/
 .DS_Store

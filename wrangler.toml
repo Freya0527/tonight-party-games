@@ -1,0 +1,21 @@
+name = "tonight-party-games"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-17"
+workers_dev = true
+preview_urls = true
+
+# 前端静态资源：uni-app H5 产物（由 pnpm build:h5 生成）
+[assets]
+directory = "./dist/build/h5"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+# 单例房间 Durable Object（免费版必须使用 SQLite 存储后端）
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
