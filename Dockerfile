@@ -5,7 +5,8 @@ WORKDIR /app
 RUN npm install -g pnpm@11.28.5
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --prod=false
+# 容器里用不到 wrangler/workerd 和 core-js 的安装脚本；显式跳过，避免 pnpm 11 在 CI 中因“忽略构建脚本”报错
+RUN pnpm install --frozen-lockfile --prod=false --ignore-scripts
 
 COPY . .
 RUN pnpm build:h5
